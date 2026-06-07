@@ -1,0 +1,188 @@
+# MLFF-Vision Gantry Configuration
+# Copy to config/gantry_<ID>.yaml and fill in values
+
+gantry:
+  id: "G001"
+  location: "NH-48 KM 42.3 Southbound"
+  jurisdiction: "MH"
+  lanes: 4
+  fps: 50
+  processing_sla_ms: 800
+
+cameras:
+  # BEV coordinate system:
+  #   x = across road (metres from left edge)
+  #   y = along road (negative = approach, positive = departure)
+  #   orientation: 0=departure, 90=left, 180=approach, 270=right
+
+  - id: "CAM_L1_FRONT"
+    lane: 1
+    bev_x: 1.8
+    bev_y: -6.0
+    orientation_deg: 180
+    role: "front_plate"
+    plate_weight: 0.90
+    axle_weight: 0.10
+    class_weight: 0.60
+    coverage_radius_m: 5.0
+    rtsp_url: "rtsp://192.168.1.10:554/stream1"
+    resolution: [1920, 1080]
+
+  - id: "CAM_L1_REAR"
+    lane: 1
+    bev_x: 1.8
+    bev_y: 6.0
+    orientation_deg: 0
+    role: "rear_plate"
+    plate_weight: 0.90
+    axle_weight: 0.10
+    class_weight: 0.50
+    coverage_radius_m: 5.0
+    rtsp_url: "rtsp://192.168.1.10:554/stream2"
+    resolution: [1920, 1080]
+
+  - id: "CAM_L1_SIDE_L"
+    lane: 1
+    bev_x: 0.2
+    bev_y: 0.0
+    orientation_deg: 90
+    role: "side_axle"
+    plate_weight: 0.10
+    axle_weight: 0.95
+    class_weight: 0.85
+    coverage_radius_m: 4.0
+    rtsp_url: "rtsp://192.168.1.10:554/stream3"
+    resolution: [1920, 1080]
+
+  - id: "CAM_L1_SIDE_R"
+    lane: 1
+    bev_x: 3.4
+    bev_y: 0.0
+    orientation_deg: 270
+    role: "side_axle"
+    plate_weight: 0.10
+    axle_weight: 0.95
+    class_weight: 0.85
+    coverage_radius_m: 4.0
+    rtsp_url: "rtsp://192.168.1.10:554/stream4"
+    resolution: [1920, 1080]
+
+  - id: "CAM_L1_OVERHEAD"
+    lane: 1
+    bev_x: 1.8
+    bev_y: 0.0
+    orientation_deg: 270
+    role: "overhead"
+    plate_weight: 0.30
+    axle_weight: 0.60
+    class_weight: 0.70
+    coverage_radius_m: 4.5
+    height_m: 6.0
+    rtsp_url: "rtsp://192.168.1.10:554/stream5"
+    resolution: [2560, 1440]
+
+  - id: "CAM_L1_PLATE_ZOOM_F"
+    lane: 1
+    bev_x: 1.8
+    bev_y: -7.5
+    orientation_deg: 180
+    role: "plate_front_zoom"
+    plate_weight: 0.99
+    axle_weight: 0.00
+    class_weight: 0.10
+    coverage_radius_m: 2.5
+    rtsp_url: "rtsp://192.168.1.10:554/stream6"
+    resolution: [3840, 2160]
+
+  # Repeat pattern for lanes 2-4 with appropriate bev_x offsets
+
+lidar:
+  - id: "LIDAR_L1"
+    lane: 1
+    bev_x: 1.8
+    bev_y: 0.0
+    type: "velodyne_vlp16"
+    grpc_endpoint: "192.168.1.20:8080"
+    coverage_polygon:
+      - [0.0, -5.0]
+      - [3.6, -5.0]
+      - [3.6, 5.0]
+      - [0.0, 5.0]
+
+rfid:
+  - id: "RFID_L1"
+    lane: 1
+    protocol: "DSRC_5.9GHz"
+    antenna_bev_x: 1.8
+    antenna_bev_y: 0.0
+    read_range_m: 6.0
+    serial_port: "/dev/ttyUSB0"
+
+inductive_loops:
+  - id: "LOOP_L1_ENTRY"
+    lane: 1
+    bev_y: -3.5
+    snmp_oid: "1.3.6.1.4.1.12345.1.1"
+    controller_ip: "192.168.1.30"
+  - id: "LOOP_L1_EXIT"
+    lane: 1
+    bev_y: 3.5
+    snmp_oid: "1.3.6.1.4.1.12345.1.2"
+    controller_ip: "192.168.1.30"
+
+bev_map:
+  lane_width_m: 3.6
+  total_width_m: 14.4
+  total_length_m: 40.0
+  resolution_px_per_m: 20
+  output_path: "data/bev_maps/G001_bev.png"
+  pose_db_path: "data/pose_dbs/G001_poses.pkl"
+
+spf_dpp:
+  sigma_t: 1.0
+  beta: 2.0
+  temporal_bandwidth: 24
+  diffusion_scale: 2.0
+  semantic_temperature: 1.0
+  quality_mixing_weight: 0.5
+  keyframe_budget: 10
+
+spatial_mcot:
+  max_tool_calls: 6
+  pose_similarity_threshold: 0.75
+  pose_sigma_p: 2.0
+  pose_beta: 0.3
+  auto_process_threshold: 0.88
+  soft_flag_threshold: 0.72
+
+vlm:
+  model_id: "Qwen/Qwen2.5-VL-7B-Instruct"
+  device: "cuda:0"
+  max_new_tokens: 2048
+  temperature: 0.1
+  torch_dtype: "bfloat16"
+  timeout_ms: 600
+
+toll_rules:
+  jurisdiction: "MH"
+  raised_axle_counts: true
+  towing_surcharge_inr: 95
+  class_table:
+    1: {name: "Motorcycle", toll_inr: 30}
+    2: {name: "Car/Jeep/Van", toll_inr: 85}
+    3: {name: "LCV", toll_inr: 130}
+    4: {name: "Bus/2-axle Truck", toll_inr: 180}
+    5: {name: "3-axle Truck", toll_inr: 270}
+    6: {name: "4-6 axle Truck", toll_inr: 340}
+    7: {name: "Multi-axle", toll_inr: 420}
+
+database:
+  url: "postgresql+asyncpg://mlff:password@localhost:5432/mlff_vision"
+
+redis:
+  url: "redis://localhost:6379/0"
+
+monitoring:
+  prometheus_port: 9090
+  log_level: "INFO"
+  sentry_dsn: ""

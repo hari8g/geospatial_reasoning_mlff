@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Data artifacts (generated locally)
+data/
+
+# Environment
+.env
+.env.*
+
+# Node (dashboard)
+node_modules/
+dist/
+build/
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
